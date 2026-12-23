@@ -278,6 +278,7 @@ async function analyzeFile(file, onProgress = () => {}, options = {}) {
 
   onProgress('Изображения…');
   await readMedia(res, zip);
+  await graphicNameChecks(res, doc, read);
   onProgress('Ссылки и поля…');
   await readLinksAndFields(res, zip, doc, docXml);
   await readStructure(res, zip, doc, docXml);
@@ -487,6 +488,60 @@ function readFootnotes(res, xml, fnRefs) {
     f.num = ++num; f.para = r.para; f.before = r.before;
   }
   res.footnotes = Object.values(byId).filter(f => f.num).sort((a, b) => a.num - b.num);
+}
+
+// Check provenance labels even on editable canvases without a media file.
+// Never put raw filenames, descriptions or local paths into findings.
+async function graphicNameChecks(res, doc, read) {
+  const pattern = /(?:^|[^\p{L}\d])(chat[\s_-]*gpt|openai|dall[\s·._-]*e(?:[\s_-]*[23])?|midjourney|stable[\s_-]*diffusion|adobe[\s_-]*firefly|gemini(?:[\s_-]*generated)?|deepseek|qwen|grok|gigachat|kandinsky|leonardo[. _-]*ai|copilot)(?![\p{L}\d])/iu;
+  const labels = new Map();
+  function inspect(value, field, location) {
+    if (!value) return;
+    try { value = decodeURIComponent(value); } catch (_) { /* plain text with % */ }
+    const match = pattern.exec(value.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, ''));
+    if (!match) return;
+    const token = match[1].replace(/\s+/g, ' ');
+    const entry = labels.get(location) || new Set();
+    entry.add(field + ': ' + token);
+    labels.set(location, entry);
+  }
+  function scan(xml, section) {
+    let count = 0;
+    const objects = new Map();
+    for (const el of xml.getElementsByTagNameNS('*', '*')) {
+      if (!['docPr','cNvPr','shape','imagedata'].includes(el.localName)) continue;
+      let root = el, p = el.parentElement;
+      while (p && p.localName !== 'p') {
+        if (['drawing','pict','AlternateContent'].includes(p.localName)) root = p;
+        p = p.parentElement;
+      }
+      if (!objects.has(root)) {
+        const next = p && p.nextElementSibling;
+        const caption = next && next.localName === 'p' &&
+          next.textContent.trim().match(/^(?:Рисунок|Рис\.|Figure|Fig\.)\s*[\p{L}\d]+(?:\.\d+)*/iu);
+        objects.set(root, section + ', объект ' + (++count) + (caption ? ' (' + caption[0] + ')' : ''));
+      }
+      for (const a of el.attributes) {
+        const field = new Map([['name','имя'],['title','заголовок'],['descr','описание'],['alt','описание'],['src','файл']]).get(a.localName);
+        if (field) inspect(a.value, field, objects.get(root));
+      }
+    }
+  }
+  scan(doc, 'Документ');
+  let fileIndex = 0;
+  for (const path of res.parts) {
+    if (/^word\/media\//i.test(path)) inspect(path.split('/').pop(), 'имя файла', 'Медиафайл ' + (++fileIndex));
+    if (/^word\/(?:header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/i.test(path))
+      scan(parseXml(await read(path)), path.slice(5));
+  }
+  if (!labels.size) return;
+  const examples = Array.from(labels, ([where, hits]) => ({ text: where + ' — ' + [...hits].join(', ') }));
+  addFinding(res, {
+    id: 'img:graphic-labels', group: 'tech', level: 'weak', value: labels.size,
+    title: 'Упоминания ИИ в именах и описаниях графики (' + labels.size + ')',
+    detail: examples.map(x => x.text).join('; '),
+    note: 'Проверьте происхождение графики. Подпись может описывать тему рисунка или сохраниться от исходного файла после перерисовки. Совпадение само по себе не доказывает генерацию изображения или текста.'
+  });
 }
 
 async function readMedia(res, zip) {
