@@ -39,6 +39,8 @@ function knowledgeBaselineComparison(res) {
     description:'Положение показателей относительно P10–P90 одного автора. У других авторов, научных жанров и эпох распределение может отличаться. При сопоставлении с поздними статьями участие ИИ не установлено независимо.'};
 }
 function knowledgeAudit(res) {
+  res.stats ??= {};
+  res.stats.researchV2=ResearchV2.analyze(res.paras||[]);
   if (!res.stats)res.stats={};
   if (typeof CHECK_AI_MARKER_KB === 'undefined')return null;
   const rules=CHECK_AI_MARKER_KB.entries;

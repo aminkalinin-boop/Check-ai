@@ -3203,6 +3203,126 @@ function authorMarkedGuidance(paragraph, selectedText) {
     notice:exact.length?'Правило обнаружено в точных границах выделения.':'Внутри выделения авторская конструкция не установлена; замечания к остальному абзацу отдельно.'};
 }
 
+// Independent descriptive profile. No score, network, persistent text or findings.
+const ResearchV2 = (()=>{
+ const service='и в во из на к по при а но или для об о от до с со за без у под над через не бы же что как чтобы если'.split(' ');
+ const dictionary=new Set(service);
+ const words=s=>s.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[];
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ const mean=a=>a.length?sum(a)/a.length:null;
+ function counts(a){
+   const m=new Map();
+   for(const x of a)m.set(x,(m.get(x)||0)+1);
+   return m;
+ }
+ function entropy(a){
+   if(!a.length)return null;
+   let h=0;
+   for(const n of counts(a).values()){const p=n/a.length;h-=p*Math.log2(p)}
+   return h;
+ }
+ function mattr(w,k=400){
+   if(w.length<k)return null;
+   const m=counts(w.slice(0,k));
+   let total=m.size;
+   for(let i=k;i<w.length;i++){
+     const x=w[i-k],n=m.get(x);
+     if(n===1)m.delete(x);else m.set(x,n-1);
+     m.set(w[i],(m.get(w[i])||0)+1);
+     total+=m.size;
+   }
+   return total/k/(w.length-k+1);
+ }
+ function factors(w){
+   let n=0,f=0;
+   const seen=new Set();
+   for(const x of w){
+     seen.add(x);
+     if(seen.size/++n<=.72){f++;seen.clear();n=0}
+   }
+   if(n)f+=(1-seen.size/n)/.28;
+   return f?w.length/f:null;
+ }
+ function repeat(a){return a.length>1?1-new Set(a).size/a.length:null}
+ function profile(rows){
+   const text=rows.map(r=>r.text).join('\n'),w=rows.flatMap(r=>r.tokens),n=w.length;
+   const sent=rows.flatMap(r=>r.sent),l=sent.map(s=>s.length),avg=mean(l);
+   const v=l.length>1?mean(l.map(x=>(x-avg)**2)):null;
+   const ordered=l.slice().sort((a,b)=>a-b),mid=Math.floor(l.length/2);
+   const chars=Array.from(text.toLowerCase().replace(/\s+/g,' '));
+   const freq=counts(w),p=rows.map(r=>r.tokens.length),pm=mean(p);
+   const histogram=a=>[a.filter(x=>x<=10).length,a.filter(x=>x>10&&x<=30).length,a.filter(x=>x>30).length];
+   const mt=n>=100?[factors(w),factors(w.slice().reverse())]:[];
+   return {n,sentences:l.length,paras:p.length,avg,
+     median:l.length?(ordered[mid]+ordered[(l.length-1)>>1])/2:null,
+     min:ordered[0]??null,max:ordered.at(-1)??null,variance:v,sd:v===null?null:Math.sqrt(v),
+     cv:v===null?null:Math.sqrt(v)/avg,delta:mean(l.slice(1).map((x,i)=>Math.abs(x-l[i]))),
+     lengths:histogram(l).join(' / '),paraMean:pm,paraSD:p.length>1?Math.sqrt(mean(p.map(x=>(x-pm)**2))):null,
+     perPara:mean(rows.map(r=>r.sent.length)),punct:(text.match(/\p{P}/gu)||[]).length,
+     dash:(text.match(/[–—]/g)||[]).length,colon:(text.match(/:/g)||[]).length,
+     semi:(text.match(/;/g)||[]).length,bracket:(text.match(/[([]/g)||[]).length,
+     numbers:(text.match(/\d+(?:[.,]\d+)?/g)||[]).length,abbr:(text.match(/(?<!\p{L})[А-ЯЁA-Z]{2,}(?!\p{L})/gu)||[]).length,
+     service:n?w.filter(x=>dictionary.has(x)).length/n:null,
+     char3:repeat(chars.slice(2).map((x,i)=>chars[i]+chars[i+1]+x)),
+     word3:repeat(sent.flatMap(a=>a.slice(2).map((x,i)=>a[i]+' '+a[i+1]+' '+x))),
+     start:repeat(sent.filter(a=>a.length>=2).map(a=>a.slice(0,2).join(' '))),
+     end:repeat(sent.filter(a=>a.length>=2).map(a=>a.slice(-2).join(' '))),
+     charH:entropy(chars),wordH:entropy(w),ttr:n?freq.size/n:null,mattr:mattr(w),
+     mtld:mt.length&&!mt.includes(null)?mean(mt):null,unique:freq.size,
+     hapax:n?[...freq.values()].filter(x=>x===1).length/n:null,
+     repeats:n?n-freq.size:0,wordLength:mean(w.map(x=>x.length)),
+     wordBins:[w.filter(x=>x.length<=3).length,w.filter(x=>x.length>=9).length].join(' / ')};
+ }
+ function analyze(paras){
+   const rows=[],economics=[],groups=[];
+   let group=null,skip=false;
+   for(const p of paras){
+     if(p.inBox||p.inTable||p.toc||p.bib)continue;
+     const t=p.text.trim();
+     if(!t)continue;
+     if(p.heading||/^(введение|актуальность|аннотация|обзор литературы|методология|материалы и методы|методы|результаты( исследования)?|обсуждение|научная новизна|практическая значимость|заключение|выводы|список литературы|библиография|references|приложения?|глава \d+.*)$/i.test(t)){
+       skip=/^(список (литературы|использованных)|библиограф|references|приложени)/i.test(t);
+       group=null;
+       if(!skip){group={name:t.slice(0,120),rows:[]};groups.push(group)}
+       continue;
+     }
+     if(skip||/^(?:рис(?:унок|\.)|таблица)\s*\d|^«[^»]+»[.]?$|^ключевые слова\s*:/i.test(t))continue;
+     const sent=t.split(/(?<!\b[A-Z]\.)(?<![А-ЯЁ]\.)(?<=[.!?…])\s+(?=[«"А-ЯЁA-Z])/u).map(words).filter(s=>s.length);
+     const tokens=sent.flat();
+     if(!tokens.length)continue;
+     if(!group){group={name:'Без заголовка',rows:[]};groups.push(group)}
+     const r={text:t,tokens,sent,id:p.i+1};
+     group.rows.push(r);rows.push(r);
+     for(const m of t.matchAll(/(?:^|\s)с\s+(\d+(?:[.,]\d+)?)\s*%\s+до\s+(\d+(?:[.,]\d+)?)\s*%\s+на\s+(\d+(?:[.,]\d+)?)\s*%/gi)){
+       const [a,b,c]=m.slice(1).map(x=>Number(x.replace(',','.')));
+       economics.push('Абзац '+r.id+' · указано '+c+'%. Разность '+fmt(b-a)+' п. п., относительное изменение '+(a?fmt((b-a)*100/a)+'%':'при нулевой базе не определено')+'. Сверьте единицы и округление.');
+     }
+   }
+   const changes=[];
+   for(const g of groups){
+     const vectors=g.rows.map(r=>{const m=counts(r.tokens);return service.map(x=>(m.get(x)||0)/r.tokens.length)});
+     for(let i=3;i<=vectors.length-3;i++){
+       const side=j=>service.map((_,k)=>mean(vectors.slice(j,j+3).map(v=>v[k])));
+       const a=side(i-3),b=side(i);
+       changes.push({id:g.rows[i].id,d:sum(a.map((x,k)=>Math.abs(x-b[k])))});
+     }
+   }
+   return {total:profile(rows),sections:groups.filter(g=>g.rows.length).map(g=>({name:g.name,...profile(g.rows)})),
+     economics,changes:changes.sort((a,b)=>b.d-a.d).slice(0,5)};
+ }
+ const labels='Слов|Предложений|Абзацев|Средняя длина предложения|Медиана|Минимум|Максимум|Дисперсия, слов²|Стандартное отклонение|Коэффициент вариации|Разница соседних длин, слов|Предложения ≤10 / 11–30 / >30 слов|Слов в абзаце|Отклонение длины абзаца|Предложений на абзац|Знаки препинания|Тире|Двоеточия|Точки с запятой|Открывающие скобки|Числа|Аббревиатуры (прописные)|Доля служебных слов|Повторы триграмм символов|Повторы триграмм слов|Повторы первых двух слов|Повторы последних двух слов|Энтропия символов, бит|Энтропия слов, бит|TTR|MATTR 400|MTLD 0,72|Разных слов|Доля однократных слов от N|Повторные употребления|Средняя длина слова|Слова ≤3 / ≥9 букв'.split('|');
+ const fmt=x=>x==null?'нет оценки':typeof x==='number'?String(+x.toFixed(4)):x;
+ function lines(r){
+   return ['Профиль v2 · описательные измерения. Авторство не устанавливается. Нет оценки при недостатке данных. Модель языка и парсер в этом блоке не запускались.',
+     ...Object.values(r.total).map((x,i)=>labels[i]+' — '+fmt(x)),
+     ...r.sections.map(s=>s.name+' · слов '+s.n+', средняя длина предложения '+fmt(s.avg)+', TTR '+fmt(s.ttr)+', MATTR '+fmt(s.mattr)+', MTLD '+fmt(s.mtld)+', энтропия слов '+fmt(s.wordH)+' бит'),
+     ...r.changes.map(x=>'Перед абзацем '+x.id+' · расстояние L1 частот служебных слов '+fmt(x.d)+' (по три абзаца с каждой стороны).'),
+     ...r.economics];
+ }
+ return {analyze,lines,mattr,entropy,profile,factors};
+})();
+if(typeof module!=='undefined' && module.exports)module.exports=ResearchV2;
+
 /* Verifiable, bundled source registry and single-author reference comparison.
    The JSON is embedded by build.py so the shared core makes ZERO network calls.
    It is not a trained classifier or a database of manuscript texts. */
@@ -3244,6 +3364,8 @@ function knowledgeBaselineComparison(res) {
     description:'Положение показателей относительно P10–P90 одного автора. У других авторов, научных жанров и эпох распределение может отличаться. При сопоставлении с поздними статьями участие ИИ не установлено независимо.'};
 }
 function knowledgeAudit(res) {
+  res.stats ??= {};
+  res.stats.researchV2=ResearchV2.analyze(res.paras||[]);
   if (!res.stats)res.stats={};
   if (typeof CHECK_AI_MARKER_KB === 'undefined')return null;
   const rules=CHECK_AI_MARKER_KB.entries;
@@ -3764,6 +3886,10 @@ async function buildReportDocx(res) {
     }
   }
   // Evidence-based reference appendix is generated in BOTH site modes.
+  if (s.researchV2) {
+    out.push(H1("Стилометрия разделов и проверка единиц"));
+    for (const line of ResearchV2.lines(s.researchV2)) out.push(P(line));
+  }
   if (res.stats.knowledgeAudit) {
     const knowledge = res.stats.knowledgeAudit;
     const compare = knowledge.historicalReference;
@@ -4202,6 +4328,11 @@ function render(r) {
   }
 
   // Авторский стандарт отображается отдельно от вероятностных признаков.
+  if(s.researchV2){
+    const block=document.createElement("details");
+    block.innerHTML="<summary>Профиль разделов и процентные пункты</summary>"+ResearchV2.lines(s.researchV2).map(line=>"<p>"+esc(line)+"</p>").join("");
+    $("#knowledge").prepend(block);
+  }
   const A=s.authorGuidelines;
   if(A){
     const titles={formula:'Риторические формулы',language:'Стиль автора',term:'Экономические термины',method:'Проверка методики'};

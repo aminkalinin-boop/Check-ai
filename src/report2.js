@@ -376,6 +376,10 @@ async function buildReportDocx(res) {
     }
   }
   // Evidence-based reference appendix is generated in BOTH site modes.
+  if (s.researchV2) {
+    out.push(H1("Стилометрия разделов и проверка единиц"));
+    for (const line of ResearchV2.lines(s.researchV2)) out.push(P(line));
+  }
   if (res.stats.knowledgeAudit) {
     const knowledge = res.stats.knowledgeAudit;
     const compare = knowledge.historicalReference;

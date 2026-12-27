@@ -174,6 +174,11 @@ function render(r) {
   }
 
   // Авторский стандарт отображается отдельно от вероятностных признаков.
+  if(s.researchV2){
+    const block=document.createElement("details");
+    block.innerHTML="<summary>Профиль разделов и процентные пункты</summary>"+ResearchV2.lines(s.researchV2).map(line=>"<p>"+esc(line)+"</p>").join("");
+    $("#knowledge").prepend(block);
+  }
   const A=s.authorGuidelines;
   if(A){
     const titles={formula:'Риторические формулы',language:'Стиль автора',term:'Экономические термины',method:'Проверка методики'};
