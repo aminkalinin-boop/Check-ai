@@ -174,6 +174,7 @@ function render(r) {
   }
 
   // Авторский стандарт отображается отдельно от вероятностных признаков.
+  if(s.researchV2===null)$("#knowledge").prepend("Стилометрия разделов не выполнена за 60 секунд.");
   if(s.researchV2){
     const block=document.createElement("details");
     block.innerHTML=ResearchV2.html(s.researchV2,esc);

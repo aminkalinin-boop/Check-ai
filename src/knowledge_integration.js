@@ -40,7 +40,6 @@ function knowledgeBaselineComparison(res) {
 }
 function knowledgeAudit(res) {
   res.stats ??= {};
-  res.stats.researchV2=ResearchV2.analyze(res.paras||[]);
   if (typeof CHECK_AI_MARKER_KB === 'undefined')return null;
   const rules=CHECK_AI_MARKER_KB.entries;
   const levels=Object.create(null), byRule=Object.create(null);

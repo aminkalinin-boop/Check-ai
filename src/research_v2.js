@@ -1,5 +1,5 @@
 // Independent descriptive profile. No score, network, persistent text or findings.
-const ResearchV2 = (()=>{
+function createResearchV2(registry){
  const service='и в во из на к по при а но или для об о от до с со за без у под над через не бы же что как чтобы если'.split(' ');
  const dictionary=new Set(service);
  const words=s=>s.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[];
@@ -105,7 +105,7 @@ const ResearchV2 = (()=>{
    return {total:profile(rows),sections:groups.filter(g=>g.rows.length).map(g=>({name:g.name,...profile(g.rows)})),
      economics,changes:changes.sort((a,b)=>b.d-a.d).slice(0,5)};
  }
- const registry=typeof require==='function' && typeof module!=='undefined' && module.exports ? require('../data/research_v2.json') : RESEARCH_REGISTRY;
+
  const fmt=x=>x==null?'нет оценки':typeof x==='number'?String(+x.toFixed(4)):x;
  function lines(r){
    return ['Профиль v2 · описательные измерения. Авторство не устанавливается. Нет оценки при недостатке данных. Модель языка и парсер в этом блоке не запускались.',
@@ -128,5 +128,28 @@ const ResearchV2 = (()=>{
      '<h4>Научные ориентиры, включая отдельные локальные инструменты</h4><ul>'+refs+'</ul>';
  }
  return {html,analyze,lines,mattr,entropy,profile,factors};
-})();
+}
+const ResearchV2=createResearchV2(typeof RESEARCH_REGISTRY!=='undefined'?RESEARCH_REGISTRY:require('../data/research_v2.json'));
+async function localResearchProfile(paras){
+  if(typeof Worker==='undefined'||paras.length<150)return ResearchV2.analyze(paras);
+  let worker,url,timer;
+  try{
+    const code='const engine=('+createResearchV2.toString()+')({});onmessage=e=>postMessage(engine.analyze(e.data));';
+    url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    worker=new Worker(url);
+    return await new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(new Error('timeout')),60000);
+      worker.onmessage=e=>resolve(e.data);
+      worker.onerror=e=>{e.preventDefault();reject(new Error('worker'))};
+      worker.postMessage(paras.map(({i,text,heading,inTable,inBox,toc,bib})=>({i,text,heading,inTable,inBox,toc,bib})));
+    });
+  }catch(e){
+    if(e.message==='timeout')return null;
+    return ResearchV2.analyze(paras);
+  }finally{
+    clearTimeout(timer);
+    worker?.terminate();
+    if(url)URL.revokeObjectURL(url);
+  }
+}
 if(typeof module!=='undefined' && module.exports)module.exports=ResearchV2;

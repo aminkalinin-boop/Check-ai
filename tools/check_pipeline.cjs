@@ -17,3 +17,10 @@ vm.runInThisContext(code);
    assert.ok(xml.includes('MTLD'));
  }
 })().catch(e=>{console.error(e.message,e.stack.split('\n').slice(1,3));process.exitCode=1});
+if(!process.argv.includes('--baseline')){
+  const {Worker}=require('node:worker_threads');
+  const source='const {parentPort}=require("node:worker_threads");const engine=('+createResearchV2.toString()+')({});parentPort.once("message",a=>parentPort.postMessage(engine.analyze(a)));';
+  const w=new Worker(source,{eval:true});
+  w.once('message',r=>assert.equal(r.total.n,600));
+  w.postMessage(Array.from({length:300},(_,i)=>({i,text:'Научная статья.'})));
+}

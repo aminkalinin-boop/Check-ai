@@ -228,6 +228,8 @@ async function analyzeFile(file, onProgress = () => {}, options = {}) {
     provenanceFairnessChecks(res);
     finalize(res);
     recordOfflineAudit(res);
+    onProgress('Стилометрия разделов…');
+    res.stats.researchV2=await localResearchProfile(res.paras);
     knowledgeAudit(res);
     return res;
   }
@@ -302,6 +304,8 @@ async function analyzeFile(file, onProgress = () => {}, options = {}) {
     onProgress('Анализ ручной разметки…');
     res.reference = collectReferenceHighlights(res, doc, options.referenceColor || 'purple');
   }
+  onProgress('Стилометрия разделов…');
+  res.stats.researchV2=await localResearchProfile(res.paras);
   knowledgeAudit(res);
   return res;
 }
