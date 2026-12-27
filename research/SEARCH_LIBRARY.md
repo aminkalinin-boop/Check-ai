@@ -1,0 +1,58 @@
+# Поисковый список
+
+54 кандидата по поиску arXiv. У 45 извлечено поле авторов из карточки. Год подачи указан первыми двумя цифрами ID после 2000 года. У остальных сохранён поисковый заголовок. Это список для отбора, рецензирование, DOI, лицензии и полные тексты по всему списку не проверены. Отбор по русскому языку, переносимости, неоднородности, вероятностным и синтаксическим методам.
+
+- [Findings of the The RuATD Shared Task 2022 on Artificial Text Detection in Russian](https://arxiv.org/abs/2206.01583) — Tatiana Shamardina, Vladislav Mikhailov, Daniil Chernianskii, Alena Fenogenova, Marat Saidov, Anastasiya Valeeva, Tatiana Shavrina, Ivan Smurov, Elena Tutubalina, Ekaterina Artemova
+- [DIALOG-22 RuATD Generated Text Detection](https://arxiv.org/abs/2206.08029) — Narek Maloyan, Bulat Nutfullin, Eugene Ilyushin
+- [GPT detectors are biased against non-native English writers](https://arxiv.org/abs/2304.02819) — Weixin Liang, Mert Yuksekgonul, Yining Mao, Eric Wu, James Zou
+- [Ghostbuster: Detecting Text Ghostwritten by Large Language Models](https://arxiv.org/abs/2305.15047) — Vivek Verma, Eve Fleisig, Nicholas Tomlin, Dan Klein
+- [Towards Automatic Boundary Detection for Human-AI Collaborative Hybrid Essay in Education](https://arxiv.org/abs/2307.12267) — Zijie Zeng, Lele Sha, Yuheng Li, Kaixun Yang, Dragan Gašević, Guanliang Chen
+- [Decoding ChatGPT: A Taxonomy of Existing Research, Current Challenges, and Possible Future Directions](https://arxiv.org/abs/2307.14107) — Shahab Saquib Sohail, Faiza Farhat, Yassine Himeur, Mohammad Nadeem, Dag Øivind Madsen, Yashbir Singh, Shadi Atalla, Wathiq Mansoor
+- [MULTITuDE: Large-Scale Multilingual Machine-Generated Text Detection Benchmark](https://arxiv.org/abs/2310.13606) — Dominik Macko, Robert Moro, Adaku Uchendu, Jason Samuel Lucas, Michiharu Yamashita, Matúš Pikuliak, Ivan Srba, Thai Le, Dongwon Lee, Jakub Simko, Maria Bielikova
+- [Towards Possibilities & Impossibilities of AI-generated Text Detection: A Survey](https://arxiv.org/abs/2310.15264) — Soumya Suvra Ghosal, Souradip Chakraborty, Jonas Geiping, Furong Huang, Dinesh Manocha, Amrit Singh Bedi
+- [Stacking the Odds: Transformer-Based Ensemble for AI-Generated Text Detection](https://arxiv.org/abs/2310.18906) — Duke Nguyen, Khaing Myat Noe Naing, Aditya Joshi
+- [A Ship of Theseus: Curious Cases of Paraphrasing in LLM-Generated Texts](https://arxiv.org/abs/2311.08374) — Nafis Irtiza Tripto, Saranya Venkatraman, Dominik Macko, Robert Moro, Ivan Srba, Adaku Uchendu, Thai Le, Dongwon Lee
+- [Deep dive into language traits of AI-generated Abstracts](https://arxiv.org/abs/2312.10617) — Vikas Kumar, Amisha Bharti, Devanshu Verma, Vasudha Bhatnagar
+- [RFBES at SemEval-2024 Task 8: Investigating Syntactic and Semantic Features for Distinguishing AI-Generated and Human-Written Texts](https://arxiv.org/abs/2402.14838) — Mohammad Heydari Rad, Farhan Farsi, Shayan Bali, Romina Etezadi, Mehrnoush Shamsfard
+- [Technical Report on the Pangram AI-Generated Text Classifier](https://arxiv.org/abs/2402.14873) — Bradley Emi, Max Spero
+- [A Survey of AI-generated Text Forensic Systems: Detection, Attribution, and Characterization](https://arxiv.org/abs/2403.01152) — Tharindu Kumarage, Garima Agrawal, Paras Sheth, Raha Moraffah, Aman Chadha, Joshua Garland, Huan Liu
+- [Decoding the AI Pen: Techniques and Challenges in Detecting AI-Generated Text](https://arxiv.org/abs/2403.05750) — Sara Abdali, Richard Anarfi, CJ Barberan, Jia He
+- [Is ChatGPT Transforming Academics' Writing Style?](https://arxiv.org/abs/2404.08627) — Mingmeng Geng, Roberto Trotta
+- [SemEval-2024 Task 8: Multidomain, Multimodel and Multilingual Machine-Generated Text Detection](https://arxiv.org/abs/2404.14183) — Yuxia Wang, Jonibek Mansurov, Petar Ivanov, Jinyan Su, Artem Shelmanov, Akim Tsvigun, Osama Mohammed Afzal, Tarek Mahmoud, Giovanni Puccetti, Thomas Arnold, Chenxi Whitehouse, Alham Fikri Aji, Nizar Habash, Iryna Gurevych, Preslav Nakov
+- [StyloAI: Distinguishing AI-Generated Content with Stylometric Analysis](https://arxiv.org/abs/2405.10129) — Chidimma Opara
+- [DeepPavlov at SemEval-2024 Task 8: Leveraging Transfer Learning for Detecting Boundaries of Machine-Generated Texts](https://arxiv.org/abs/2405.10629) — Anastasia Voznyuk, Vasily Konovalov
+- [Delving into LLM-assisted writing in biomedical publications through excess vocabulary](https://arxiv.org/abs/2406.07016) — Dmitry Kobak, Rita González-Márquez, Emőke-Ágnes Horvát, Jan Lause
+- [Exploring the Limitations of Detecting Machine-Generated Text](https://arxiv.org/abs/2406.11073) — Jad Doughman, Osama Mohammed Afzal, Hawau Olamide Toyin, Shady Shehata, Preslav Nakov, Zeerak Talat
+- [MultiSocial: Multilingual Benchmark of Machine-Generated Text Detection of Social-Media Texts](https://arxiv.org/abs/2406.12549) — Dominik Macko, Jakub Kopal, Robert Moro, Ivan Srba
+- [Detecting AI-Generated Text: Factors Influencing Detectability with Current Methods](https://arxiv.org/abs/2406.15583) — Kathleen C. Fraser, Hillary Dawkins, Svetlana Kiritchenko
+- [Delving into the Utilisation of ChatGPT in Scientific Publications in Astronomy](https://arxiv.org/abs/2406.17324) — Simone Astarita, Sandor Kruk, Jan Reerink, Pablo Gómez
+- [Detection and Measurement of Syntactic Templates in Generated Text](https://arxiv.org/abs/2407.00211) — Chantal Shaib, Yanai Elazar, Junyi Jessy Li, Byron C. Wallace
+- [LLM-DetectAIve: a Tool for Fine-Grained Machine-Generated Text Detection](https://arxiv.org/abs/2408.04284) — Mervat Abassy, Kareem Elozeiri, Alexander Aziz, Minh Ngoc Ta, Raj Vardhan Tomar, Bimarsha Adhikari, Saad El Dine Ahmed, Yuxia Wang, Osama Mohammed Afzal, Zhuohan Xie, Jonibek Mansurov, Ekaterina Artemova, Vladislav Mikhailov, Rui Xing, Jiahui Geng, Hasan Iqbal, Zain Muhammad Mujahid, Tarek Mahmoud, Akim Tsvigun, Alham Fikri Aji, Artem Shelmanov, Nizar Habash, Iryna Gurevych, Preslav Nakov
+- [Authorship Attribution in the Era of LLMs: Problems, Methodologies, and Challenges](https://arxiv.org/abs/2408.08946) — Baixiang Huang, Canyu Chen, Kai Shu
+- [PARAPHRASUS : A Comprehensive Benchmark for Evaluating Paraphrase Detection Models](https://arxiv.org/abs/2409.12060) — Andrianos Michail, Simon Clematide, Juri Opitz
+- [GigaCheck: Detecting LLM-generated Content via Object-Centric Span Localization](https://arxiv.org/abs/2410.23728) — Irina Tolstykh, Aleksandra Tsybina, Sergey Yakubson, Aleksandr Gordeev, Vladimir Dokholyan, Maksim Kuprashevich
+- [Overview of the 2024 ALTA Shared Task: Detect Automatic AI-Generated Sentences for Human-AI Hybrid Articles](https://arxiv.org/abs/2412.17848) — Diego Mollá, Qiongkai Xu, Zijie Zeng, Zhuang Li
+- [TempTest: Local Normalization Distortion and the Detection of Machine-generated Text](https://arxiv.org/abs/2503.20421) — Tom Kempton, Stuart Burrell, Connor Cheverall
+- [Robust and Fine-Grained Detection of AI Generated Texts](https://arxiv.org/abs/2504.11952) — Ram Mohan Rao Kadiyala, Siddartha Pullakhandam, Kanwal Mehreen, Drishti Sharma, Siddhant Gupta, Jebish Purbey, Ashay Srivastava, Subhasya TippaReddy, Arvind Reddy Bobbili, Suraj Telugara Chandrashekhar, Ankan Ghosh, Modabbir Adeeb, Srinadh Vura, Suman Debnath, Hamza Farooq
+- [Distinguishing AI-Generated and Human-Written Text Through Psycholinguistic Analysis](https://arxiv.org/abs/2505.01800) — Chidimma Opara
+- [AINL-Eval 2025 Shared Task: Detection of AI-Generated Scientific Abstracts in Russian](https://arxiv.org/abs/2508.09622) — Tatiana Batura, Elena Bruches, Milana Shvenk, Valentin Malykh
+- [Fine-Grained Detection of AI-Generated Text Using Sentence-Level Segmentation](https://arxiv.org/abs/2509.17830) — Lekkala Sai Teja, Annepaka Yadagiri, Partha Pakray, Chukhu Chunka, Mangadoddi Srikar Vardhan
+- [LLMTrace: A Corpus for Classification and Fine-Grained Localization of AI-Written Text](https://arxiv.org/abs/2509.21269) — Irina Tolstykh, Aleksandra Tsybina, Sergey Yakubson, Maksim Kuprashevich
+- [CEAID: Benchmark of Multilingual Machine-Generated Text Detection Methods for Central European Languages](https://arxiv.org/abs/2509.26051) — Dominik Macko, Jakub Kopal
+- [Modeling the Attack: Detecting AI-Generated Text by Quantifying Adversarial Perturbations](https://arxiv.org/abs/2510.02319) — Lekkala Sai Teja, Annepaka Yadagiri, Sangam Sai Anish, Siva Gopala Krishna Nuthakki, Partha Pakray
+- [Does Scientific Writing Converge to U.S. English? Evidence from Generative AI-Assisted Publications](https://arxiv.org/abs/2511.11687) — Dragan Filimonovic, Christian Rutzer, Jeffrey Macher, Rolf Weder
+- [DependencyAI: Detecting AI Generated Text through Dependency Parsing](https://arxiv.org/abs/2602.15514) — Sara Ahmed, Tracy Hammond
+- [The Statistical Signature of LLMs](https://arxiv.org/abs/2602.18152) — Ortal Hadad, Edoardo Loru, Jacopo Nudo, Niccolò Di Marco, Matteo Cinelli, Walter Quattrociocchi
+- [Automatic detection of Gen-AI texts: A comparative framework of neural models](https://arxiv.org/abs/2603.18750) — Cristian Buttaro, Irene Amerini
+- [Why AI-Generated Text Detection Fails: Evidence from Explainable AI Beyond Benchmark Accuracy](https://arxiv.org/abs/2603.23146) — Shushanta Pudasaini, Luis Miralles-Pechuán, David Lillis, Marisa Llorens Salvador
+- [Show, Don't TELL: Explainable AI-Generated Text Detection](https://arxiv.org/abs/2605.27921) — карточка требует сверки
+- [DetectZoo: A Unified Toolkit for AI-Generated Content Detection Across Text, Audio, and Image Modalities](https://arxiv.org/abs/2606.04205) — карточка требует сверки
+- [Operation-Guided Progressive Human-to-AI Text Transformation Benchmark for Multi-Granularity AI-Text Detection](https://arxiv.org/abs/2606.06481) — карточка требует сверки
+- [Detecting LLM-Generated Tokens in Human–LLM Coauthored Text](https://arxiv.org/abs/2607.21458) — карточка требует сверки
+- [MD-ProTector: Positioning Multiple Data-Driven Prototypes for LLM-Generated Text Detection](https://arxiv.org/abs/2608.10459) — карточка требует сверки
+- [VietAIDetector: An Open-Source Zero-Shot Detector for Vietnamese AI-Generated Text](https://arxiv.org/abs/2608.25478) — карточка требует сверки
+- [AI Writers Have a Consistent Stylometric Footprint, but AI Editors Do Not](https://arxiv.org/abs/2608.27855) — Zhengyang Shan, Yukyung Lee, Sophie Hao
+- [IndicDetect: Evaluating Cross-Lingual LLM-Generated Text Detection for Hindi, Telugu, and Tamil](https://arxiv.org/abs/2608.29919) — карточка требует сверки
+- [LA-CPD: Local-Evidence-Aware Change-Point Detection for Human–LLM Authorship Segmentation](https://arxiv.org/abs/2609.33787) — карточка требует сверки
+- [Unchecked or Falsely Accused? Evaluating AI-Generated Text Detectors on Kazakh](https://arxiv.org/abs/2610.15870) — Mansur Ozaman
+- [DR-Detect: Distributionally Robust Optimization for Machine-Generated Text Detection](https://arxiv.org/abs/2612.16010) — карточка требует сверки
