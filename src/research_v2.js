@@ -105,15 +105,28 @@ const ResearchV2 = (()=>{
    return {total:profile(rows),sections:groups.filter(g=>g.rows.length).map(g=>({name:g.name,...profile(g.rows)})),
      economics,changes:changes.sort((a,b)=>b.d-a.d).slice(0,5)};
  }
- const labels='Слов|Предложений|Абзацев|Средняя длина предложения|Медиана|Минимум|Максимум|Дисперсия, слов²|Стандартное отклонение|Коэффициент вариации|Разница соседних длин, слов|Предложения ≤10 / 11–30 / >30 слов|Слов в абзаце|Отклонение длины абзаца|Предложений на абзац|Знаки препинания|Тире|Двоеточия|Точки с запятой|Открывающие скобки|Числа|Аббревиатуры (прописные)|Доля служебных слов|Повторы триграмм символов|Повторы триграмм слов|Повторы первых двух слов|Повторы последних двух слов|Энтропия символов, бит|Энтропия слов, бит|TTR|MATTR 400|MTLD 0,72|Разных слов|Доля однократных слов от N|Повторные употребления|Средняя длина слова|Слова ≤3 / ≥9 букв'.split('|');
+ const registry=typeof require==='function' && typeof module!=='undefined' && module.exports ? require('../data/research_v2.json') : RESEARCH_REGISTRY;
  const fmt=x=>x==null?'нет оценки':typeof x==='number'?String(+x.toFixed(4)):x;
  function lines(r){
    return ['Профиль v2 · описательные измерения. Авторство не устанавливается. Нет оценки при недостатке данных. Модель языка и парсер в этом блоке не запускались.',
-     ...Object.values(r.total).map((x,i)=>labels[i]+' — '+fmt(x)),
+     ...registry.entries.map(e=>e.label+' — '+fmt(r.total[e.id])),
      ...r.sections.map(s=>s.name+' · слов '+s.n+', средняя длина предложения '+fmt(s.avg)+', TTR '+fmt(s.ttr)+', MATTR '+fmt(s.mattr)+', MTLD '+fmt(s.mtld)+', энтропия слов '+fmt(s.wordH)+' бит'),
      ...r.changes.map(x=>'Перед абзацем '+x.id+' · расстояние L1 частот служебных слов '+fmt(x.d)+' (по три абзаца с каждой стороны).'),
      ...r.economics];
  }
- return {analyze,lines,mattr,entropy,profile,factors};
+ function html(r,escape){
+   const max=r.sections.reduce((m,s)=>Math.max(m,s.avg||0),1);
+   const bars=r.sections.map(s=>'<div>'+escape(s.name)+' · '+fmt(s.avg)+' <meter min="0" max="'+max+'" value="'+(s.avg||0)+'"></meter></div>').join('');
+   const metrics=registry.entries.map(e=>'<tr><td>'+escape(e.label)+'</td><td>'+escape(fmt(r.total[e.id]))+'</td><td>'+escape(e.formula)+'</td></tr>').join('');
+   const refs=registry.sources.map(([name,url])=>'<li><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+escape(name)+'</a></li>').join('');
+   const info=lines(r);
+   return '<summary>Профиль разделов и процентные пункты</summary><p>'+escape(info[0])+'</p>'+
+     '<h4>Средняя длина предложения по разделам, слов</h4>'+bars+
+     '<div style="overflow:auto"><table><thead><tr><th>Измерение</th><th>Значение</th><th>Расчёт</th></tr></thead><tbody>'+metrics+'</tbody></table></div>'+
+     '<p>N — слова, S — предложения, P — абзацы, L — длина предложения, V — число разных единиц, F — факторы MTLD. Диапазоны служат для описания.</p>'+
+     info.slice(registry.entries.length+1).map(x=>'<p>'+escape(x)+'</p>').join('')+
+     '<h4>Научные ориентиры, включая отдельные локальные инструменты</h4><ul>'+refs+'</ul>';
+ }
+ return {html,analyze,lines,mattr,entropy,profile,factors};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=ResearchV2;

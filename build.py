@@ -7,6 +7,8 @@ jz = (root / 'vendor/jszip.min.js').read_text(encoding='utf8')
 order = ['analyzer.js', 'content.js', 'stylometry.js', 'extra.js', 'robustness.js', 'academic_audit.js', 'discourse_audit.js', 'provenance_fairness.js', 'offline_engine.js', 'expert_audit.js', 'short_text_audit.js', 'annotation_guidance.js', 'reference_highlights.js', 'linguistic_diagnostics.js', 'author_guidelines.js', 'research_v2.js', 'knowledge_integration.js', 'report_docx.js', 'report2.js', 'annotate.js', 'platform.js', 'ui.js']
 kb = json.loads((root / 'data/marker_evidence.json').read_text(encoding='utf8'))
 knowledge = 'const CHECK_AI_MARKER_KB = Object.freeze(' + json.dumps(kb, ensure_ascii=False, separators=(',', ':')) + ');\n'
+research = json.loads((root / 'data/research_v2.json').read_text(encoding='utf8'))
+knowledge += 'const RESEARCH_REGISTRY = ' + json.dumps(research, ensure_ascii=False) + ';\n'
 app = knowledge + '\n'.join((root / 'src' / f).read_text(encoding='utf8') for f in order)
 app += '\n' + (root / 'online' / 'site_config.js').read_text(encoding='utf8')
 app += '\n' + (root / 'online' / 'online_addon.js').read_text(encoding='utf8')

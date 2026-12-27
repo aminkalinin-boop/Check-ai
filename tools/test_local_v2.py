@@ -14,6 +14,7 @@ class LocalTests(unittest.TestCase):
         self.assertAlmostEqual(r['fast'],1/np.sqrt(3))
         self.assertEqual(discrepancy(-1,[-3,-1]),1)
         self.assertIsNone(discrepancy(1,[2,2]))
+        self.assertIsNone(scores([np.arange(1002)],[0])['ppl'])
         self.assertEqual(scores([np.arange(1002)],[0])['gltr'],[0,0,0,1])
     def test_corpus(self):
         from docx import Document

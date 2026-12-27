@@ -23,7 +23,7 @@ def scores(logits,ids):
         bins[int(rank>10)+int(rank>100)+int(rank>1000)]+=1
         n+=1
     if not n:raise ValueError('too short')
-    return dict(tokens=n,mean_logp=float(total/n),ppl=float(np.exp(-total/n)),gltr=bins,
+    return dict(tokens=n,mean_logp=float(total/n),ppl=float(np.exp(-total/n)) if -total/n<709.78 else None,gltr=bins,
                 fast=float((total-expected)/np.sqrt(variance)) if variance>0 else None)
 
 def discrepancy(original,variants):

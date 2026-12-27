@@ -176,7 +176,7 @@ function render(r) {
   // Авторский стандарт отображается отдельно от вероятностных признаков.
   if(s.researchV2){
     const block=document.createElement("details");
-    block.innerHTML="<summary>Профиль разделов и процентные пункты</summary>"+ResearchV2.lines(s.researchV2).map(line=>"<p>"+esc(line)+"</p>").join("");
+    block.innerHTML=ResearchV2.html(s.researchV2,esc);
     $("#knowledge").prepend(block);
   }
   const A=s.authorGuidelines;
