@@ -43,6 +43,10 @@ class LocalTests(unittest.TestCase):
                    origin=['machine','human'][i%2],approved=True,evidence='fixture',
                    features=dict.fromkeys('cv delta wordH charH ttr service word3 start end wordLength'.split(),i%2)) for i in range(10)]
         self.assertEqual(evaluate(rows)['logistic']['matrix'],[[2,0],[0,2]])
+        with self.assertRaisesRegex(ValueError, 'Duplicate document'):
+            evaluate([*rows, rows[-1]])
+        with self.assertRaisesRegex(ValueError, 'Each row needs split'):
+            evaluate([*rows, dict(rows[-1], split='')])
         rows[-1]['family']='0'
         with self.assertRaises(ValueError):evaluate(rows)
 if __name__=='__main__':unittest.main()

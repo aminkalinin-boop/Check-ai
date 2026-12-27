@@ -9,6 +9,8 @@ from sklearn.ensemble import RandomForestClassifier
 from evaluate_profiles import interval_wilson
 
 def evaluate(rows):
+    if any(x.get('split') not in ('train', 'test') for x in rows):
+        raise ValueError('Each row needs split=train or split=test')
     train,test=([x for x in rows if x.get('split')==s] for s in ('train','test'))
     for data in train,test:
         if {x.get('origin') for x in data}!={'human','machine'}:
@@ -16,6 +18,8 @@ def evaluate(rows):
         for x in data:
             if x.get('approved') is not True or not all(x.get(k) for k in ('id','author','family','evidence')):
                 raise ValueError('Missing provenance or split group')
+        if len({x['id'] for x in data}) != len(data):
+            raise ValueError('Duplicate document id within split')
     for key in ('author','family','id'):
         if {x[key] for x in train}&{x[key] for x in test}:raise ValueError('Leakage: '+key)
     # Fixed feature set avoids choosing columns from the test set.
