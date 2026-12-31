@@ -179,6 +179,7 @@ function render(r) {
     const block=document.createElement("details");
     block.innerHTML=ResearchV2.html(s.researchV2,esc);
     $("#knowledge").prepend(block);
+    CorpusCompare.mount($("#knowledge"),r);
   }
   const A=s.authorGuidelines;
   if(A){

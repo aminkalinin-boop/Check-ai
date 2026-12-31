@@ -376,6 +376,7 @@ async function buildReportDocx(res) {
     }
   }
   // Evidence-based reference appendix is generated in BOTH site modes.
+  if(s.corpusComparison)for(const line of CorpusCompare.lines(s.corpusComparison))out.push(P(line));
   if(s.researchV2===null)out.push(P("Стилометрия разделов не выполнена за 60 секунд."));
   if (s.researchV2) {
     out.push(H1("Стилометрия разделов и проверка единиц"));
