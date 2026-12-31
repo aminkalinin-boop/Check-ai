@@ -228,6 +228,8 @@ async function analyzeFile(file, onProgress = () => {}, options = {}) {
     provenanceFairnessChecks(res);
     finalize(res);
     recordOfflineAudit(res);
+    onProgress('Стилометрия разделов…');
+    res.stats.researchV2=await localResearchProfile(res.paras);
     knowledgeAudit(res);
     return res;
   }
@@ -302,6 +304,8 @@ async function analyzeFile(file, onProgress = () => {}, options = {}) {
     onProgress('Анализ ручной разметки…');
     res.reference = collectReferenceHighlights(res, doc, options.referenceColor || 'purple');
   }
+  onProgress('Стилометрия разделов…');
+  res.stats.researchV2=await localResearchProfile(res.paras);
   knowledgeAudit(res);
   return res;
 }
@@ -668,13 +672,13 @@ function metaChecks(res) {
   const gen = [m.creator, m.lastModifiedBy, m.description, m.application].filter(Boolean).join(' | ');
   for (const g of GENERATOR_MARKERS) {
     if (g.re.test(m.creator || '') || g.re.test(m.lastModifiedBy || '') || g.re.test(m.description || '') || g.re.test(m.application || '')) {
-      addFinding(res, { id: 'meta:gen', group: 'meta', title: 'Файл сформирован программно', level: 'strong', value: 1,
-        detail: `Метаданные указывают на ${g.label}: «${gen}». Так создают файлы ИИ-агенты с доступом к коду (ChatGPT, Claude и др.) и скрипты.` });
+      addFinding(res, { id: 'meta:gen', group: 'meta', title: 'Файл сформирован программно', level: 'info', value: 1,
+        detail: `Метаданные указывают на ${g.label}: «${gen}». Библиотека описывает способ сборки файла. Происхождение текста по этим метаданным неизвестно.` });
       break;
     }
   }
-  if (!m.hasApp) addFinding(res, { id: 'meta:noapp', group: 'meta', title: 'Нет сведений о приложении (docProps/app.xml)', level: 'medium', value: 1, detail: 'Word и LibreOffice всегда записывают этот файл; его отсутствие характерно для программной генерации DOCX.' });
-  if (m.rsids === 0) addFinding(res, { id: 'meta:norsid', group: 'meta', title: 'Нет идентификаторов сеансов правки (rsid)', level: 'medium', value: 0, detail: 'Документ, набранный и сохранённый в Word, накапливает rsid. Их отсутствие указывает на программное создание файла либо на сохранение не в Word.' });
+  if (!m.hasApp) addFinding(res, { id: 'meta:noapp', group: 'meta', title: 'Нет сведений о приложении (docProps/app.xml)', level: 'info', value: 1, detail: 'Пакет DOCX не содержит свойств приложения, в котором он был сохранён.' });
+  if (m.rsids === 0) addFinding(res, { id: 'meta:norsid', group: 'meta', title: 'Нет идентификаторов сеансов правки (rsid)', level: 'info', value: 0, detail: 'В настройках DOCX нет идентификаторов сеансов правки. Такое встречается при программной сборке или экспорте из разных редакторов.' });
   else if (res.stats.allWords > 3000 && m.rsids / (res.stats.allWords / 1000) < 2) addFinding(res, { id: 'meta:lowrsid', group: 'meta', title: 'Мало сеансов правки для такого объёма', level: 'weak', value: m.rsids, detail: `rsid: ${m.rsids} на ${fmtNum(res.stats.allWords)} слов. Текст, вероятно, вставлялся крупными блоками, а не набирался постепенно.` });
   const tt = +m.totalTime, words = +(m.metaWords || res.stats.allWords);
   if (m.totalTime != null && words > 1500) {

@@ -39,7 +39,7 @@ function knowledgeBaselineComparison(res) {
     description:'Положение показателей относительно P10–P90 одного автора. У других авторов, научных жанров и эпох распределение может отличаться. При сопоставлении с поздними статьями участие ИИ не установлено независимо.'};
 }
 function knowledgeAudit(res) {
-  if (!res.stats)res.stats={};
+  res.stats ??= {};
   if (typeof CHECK_AI_MARKER_KB === 'undefined')return null;
   const rules=CHECK_AI_MARKER_KB.entries;
   const levels=Object.create(null), byRule=Object.create(null);
@@ -91,6 +91,7 @@ function exportKnowledgeProfile(res, groundTruth) {
     known_origin:truth,origin_basis:'user_reported_not_verified',
     label_warning:'Программная подсветка или вердикт другого детектора не является подтверждением происхождения.',
     knowledge_version:k?.version||null,
+    research_v2:res.stats?.researchV2?.total||null,
     document_kind:res.kind==='docx'?'docx': 'plain_text',
     text_word_count:Number(res.stats?.bodyWords||st?.words||short?.words||0),
     counts:{

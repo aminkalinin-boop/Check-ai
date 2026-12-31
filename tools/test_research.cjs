@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),r=require('../src/research_v2');
+assert.equal(r.entropy('abba'),1);
+assert.equal(r.mattr(['a','a','b'],2),.75);
+assert.equal(r.mattr(['a']),null);
+assert.equal(r.factors(['a','a','b','b']),2);
+const p=r.analyze([{text:'Один. Два три четыре.',i:0},{text:'Не учитывать',inTable:true},{text:'Список литературы'},{text:'Не учитывать'}]);
+assert.equal(p.total.n,4);
+assert.equal(p.total.variance,1);
+assert.equal(p.total.delta,2);
+assert.equal(p.total.median,2);
+assert.equal(r.analyze([]).total.ttr,null);
+assert.equal(r.analyze(Array.from({length:6},(_,i)=>({text:i<3?'и и':'а а',i}))).changes[0].d,2);
+assert.ok(!r.lines(r.analyze([])).join('').match(/undefined|NaN|Infinity/));
+const unsafe=r.analyze([{heading:true,text:'<img onerror=x>'},{text:'Данные.',i:1}]);
+const html=r.html(unsafe,x=>String(x).replaceAll('<','&lt;'));
+assert.ok(html.includes('MTLD')&&!html.includes('<img'));
+assert.deepEqual(require('../data/research_v2.json').entries.map(e=>e.id),Object.keys(p.total));
