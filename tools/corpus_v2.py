@@ -48,9 +48,12 @@ def scan(root,out):
                         elif uid in seen:entry['status']='duplicate'
                         else:
                             result=profile(rows)
-                            entry.update(status='review',features=result['total'],sections=result['sections'],
-                                         vocabulary=dict(Counter(token)))
-                            seen.add(uid)
+                            if result['total'].get('n', 0) < 1:
+                                entry['status'] = 'needs OCR / empty'
+                            else:
+                                entry.update(status='review',features=result['total'],sections=result['sections'],
+                                             vocabulary=dict(Counter(token)))
+                                seen.add(uid)
                 except Exception as e:
                     entry['status']=type(e).__name__
                 print(json.dumps(entry,ensure_ascii=False),file=f,flush=True)

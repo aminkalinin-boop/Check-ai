@@ -29,10 +29,14 @@ class LocalTests(unittest.TestCase):
             with fitz.open() as pdf:
                 pdf.new_page().insert_text((50,50),'Research paper')
                 pdf.save(root/'25/c.pdf')
+            with fitz.open() as pdf:
+                pdf.new_page()
+                pdf.save(root/'25/empty.pdf')
             out=Path(tmp)/'out'
             scan(root,out)
             rows=[json.loads(s) for s in (out/'manifest.jsonl').read_text(encoding='utf8').splitlines()]
             self.assertEqual([x['status'] for x in rows].count('review'),3)
+            self.assertEqual([x['status'] for x in rows].count('needs OCR / empty'),1)
             self.assertEqual(rows[1]['status'],'duplicate')
     def test_trend(self):
         rows=[dict(year=2019+i,vocabulary={'test':1} if i==3 else {},features={'cv':i},id=i,origin='human',author='A') for i in range(4)]

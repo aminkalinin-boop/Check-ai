@@ -24,6 +24,9 @@ vm.runInThisContext(fs.readFileSync('index.html','utf8').split('<script>').at(-1
   const bulk=await CorpusCompare.read(new Blob([Array.from({length:3080},(_,i)=>entry(String(i),i)).join('\n')]),target,false);
   assert.equal(bulk.stats.used,3080);
   assert.equal(bulk.rows[0].p50,1539.5);
+  const zero=await CorpusCompare.read(new Blob([entry('zero',0).replace('"n":400','"n":0')]),target,false);
+  assert.equal(zero.stats.invalid,1);
+  assert.equal(zero.stats.used,0);
   result.stats.corpusComparison=filtered;
   const doc=await buildReportDocx(result);
   const xml=await (await JSZip.loadAsync(await doc.arrayBuffer())).file('word/document.xml').async('string');
