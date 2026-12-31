@@ -34,3 +34,10 @@ test('Deployment address is configured by the developer and no secrets are in pu
   assert.match(server, /timingSafeEqual/);
   assert.match(server, /authorized\(req\)/);
 });
+
+test('DOCX packaging metadata remains informational', () => {
+  const analyzer = fs.readFileSync(path.join(__dirname, '..', 'src', 'analyzer.js'), 'utf8');
+  assert.match(analyzer, /id: 'meta:gen',[\s\S]{0,180}level: 'info'/);
+  assert.match(analyzer, /id: 'meta:noapp',[\s\S]{0,180}level: 'info'/);
+  assert.match(analyzer, /id: 'meta:norsid',[\s\S]{0,180}level: 'info'/);
+});
